@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<script>try{var t=localStorage.getItem('shareTracker.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#f5efe3;--card:#fffaf0;--ink:#2a2118;--mute:#7a6a58;--line:#e3d8c4;--acc:#a8741a;--on:#fff;--ok:#2f7d4f;--okb:#e1f1e6;--bad:#b3392b;--badb:#f8e0dc;--inf:#2d5f8f;--infb:#dfeaf5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100c;--card:#1d1812;--ink:#efe6d6;--mute:#a09280;--line:#33291d;--acc:#e0a63a;--on:#1a1308;--ok:#6fcf97;--okb:#15301f;--bad:#f08a7c;--badb:#3a1c18;--inf:#8dbbe8;--infb:#162a3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14100c;--card:#1d1812;--ink:#efe6d6;--mute:#a09280;--line:#33291d;--acc:#e0a63a;--on:#1a1308;--ok:#6fcf97;--okb:#15301f;--bad:#f08a7c;--badb:#3a1c18;--inf:#8dbbe8;--infb:#162a3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar,main{max-width:860px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:8px}
+h1{font:400 30px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.04em;margin:0;flex:1 1 auto;color:var(--acc)}
+h1 small{display:block;font:400 11px 'IBM Plex Mono',monospace;letter-spacing:.02em;color:var(--mute)}
+nav{display:flex;gap:4px;order:3;width:100%;overflow-x:auto}
+nav a{padding:6px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+main{padding-top:16px;padding-bottom:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+textarea{font:13px/1.5 'IBM Plex Mono',monospace;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:none;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 160px;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 14px}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.sm{padding:3px 9px;font-size:12px}
+.danger{color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{padding:3px 11px;border-radius:99px;font-size:13px;font-weight:500}
+.sum{font-size:14px;margin-bottom:8px}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rb{flex:1;min-width:0}
+.u{font:12.5px 'IBM Plex Mono',monospace;word-break:break-all;color:var(--ink)}
+a.u{text-decoration:none}a.u:hover{color:var(--acc);text-decoration:underline}
+.n{font-size:13px;color:var(--mute);margin-top:2px}
+.m{font-size:12px;color:var(--mute);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--line);color:var(--ink)}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.bad{background:var(--badb);color:var(--bad)}.tag.inf{background:var(--infb);color:var(--inf)}
+.row.rep .u{text-decoration:line-through;opacity:.5}
+.ra{display:flex;gap:4px;align-items:flex-start;flex:none}
+.tools{display:grid;grid-template-columns:1fr 170px 150px;gap:8px;margin-bottom:12px}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+.nag{display:flex;gap:10px;align-items:center;background:var(--badb);color:var(--bad);border-radius:10px;padding:9px 12px;margin-bottom:14px;font-size:13px}
+.nag span{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font:400 28px 'Bebas Neue',sans-serif;color:var(--acc)}
+.stats small{color:var(--mute);font-size:12px}
+p.h{color:var(--mute);font-size:13px;margin:8px 0 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;max-width:92vw;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#toast button{background:transparent;color:var(--bg);border-color:var(--bg);padding:2px 10px}
+.empty{text-align:center;color:var(--mute);padding:28px 0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<h1>Share Tracker<small>never send it twice</small></h1>
+<button id="theme" class="sm" title="Toggle light/dark">Theme</button>
+<nav><a href="#send">Send</a><a href="#history">History</a><a href="#people">People</a><a href="#data">Backup</a></nav>
+</div></header>
+<main>
+<div id="nag" class="nag" hidden></div>
+
+<section data-v="send">
+<div class="card">
+<label for="who">Sending to</label>
+<input id="who" list="ppl" autocomplete="off" placeholder="Pick a name or type a new one">
+<datalist id="ppl"></datalist>
+<div id="chips" class="chips"></div>
+<label for="urls">Links</label>
+<textarea id="urls" rows="6" placeholder="Paste links, one per line, or a whole message. Text beside a link on the same line is saved as that link’s note."></textarea>
+<div class="two"><div><label for="why">Why (optional, applies to all)</label><input id="why" maxlength="500" placeholder="e.g. Hiring in her field"></div>
+<div><label for="date">Date sent</label><input id="date" type="date"></div></div>
+</div>
+<div id="preview" class="card" hidden></div>
+<div class="acts"><button id="logCopy" class="pri"></button><button id="logOnly"></button><button id="clr">Clear</button></div>
+<p class="h">Ctrl/⌘ + Enter logs and copies. Links are matched ignoring tracking tags, “www”, trailing slashes and #anchors.</p>
+</section>
+
+<section data-v="history" hidden>
+<div class="tools"><input id="hq" type="search" placeholder="Search links, notes, people… or paste a link to check it"><select id="hp"></select>
+<select id="hs"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="who">By person</option></select></div>
+<div class="card"><p id="hc" class="h" style="margin:0 0 6px"></p><ul id="hl"></ul><div id="hm" class="acts" style="margin-top:10px" hidden><button data-a="more">Show more</button></div></div>
+</section>
+
+<section data-v="people" hidden><div class="card"><ul id="pl"></ul></div></section>
+
+<section data-v="data" hidden>
+<div class="stats"><div><b id="s1">0</b><small>links logged</small></div><div><b id="s2">0</b><small>people</small></div><div><b id="s3">—</b><small>last backup</small></div></div>
+<div class="card">
+<div class="acts"><button class="pri" data-a="bk">Download backup (JSON)</button><button data-a="csv">Export CSV</button></div>
+<label>Restore</label>
+<div class="acts"><button id="impM">Import &amp; merge</button><button id="impR" class="danger">Import &amp; replace</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<p class="h">Merge skips anything already logged for the same person. Imports also accept backups from the older Share Tracker Pro. Everything saves automatically in this browser only, so clearing site data erases it. Keep a backup.</p>
+<label>Danger zone</label><button class="danger" data-a="wipe">Delete everything</button>
+</div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+const KEY='shareTracker.v1',$=s=>document.querySelector(s),
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,9),
+today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+fmt=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return d||'—';const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+let db={people:[],links:[],lastBackup:0},ov={},lim=100,undo=null,tt,warned=false,nagOff=false,impMode='merge';
+
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);const r=JSON.parse(raw||'null');if(r&&Array.isArray(r.people)&&Array.isArray(r.links))db={lastBackup:0,...r}}catch(e){try{localStorage.setItem(KEY+'.corrupt',raw)}catch(_){}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!warned){warned=true;toast('Couldn’t save: browser storage is full or blocked. Download a backup now.')}}}
+try{navigator.storage?.persist?.()}catch(e){}
+
+const pById=id=>db.people.find(p=>p.id===id),pName=id=>pById(id)?.name||'Unknown',
+pByName=n=>{n=(n||'').trim().toLowerCase();return n&&db.people.find(p=>p.name.toLowerCase()===n)},
+cleanName=n=>n.replace(/\s+/g,' ').trim().slice(0,120);
+
+/* ---- URL handling ---- */
+const TRACK=/^(utm_|fbclid|gclid|yclid|msclkid|igshid|mc_cid|mc_eid|_hs|trk|trackingid|refid|lipi|si$)/i;
+function norm(raw){let s=String(raw).trim();if(!s)return null;if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s))s='https://'+s;let u;try{u=new URL(s)}catch(e){return null}
+ if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.'))return null;
+ let h=u.hostname.toLowerCase().replace(/^(www|m|mobile)\./,''),p=u.pathname.replace(/\/+$/,''),q=[...u.searchParams].filter(([k])=>!TRACK.test(k));
+ if(h==='youtu.be'){q.unshift(['v',p.slice(1)]);h='youtube.com';p='/watch'}
+ q.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));
+ return{url:s,key:h+p+(q.length?'?'+q.map(([k,v])=>k+'='+v).join('&'):'')}}
+function extract(text){const out=[];for(const line of text.split(/\r?\n/)){let t=(line.match(/(?:https?:\/\/|www\.)[^\s<>"]+/gi)||[]).map(x=>x.replace(/[.,;:!?)\]'"]+$/,''));
+ if(!t.length&&/^\S+\.\S+$/.test(line.trim()))t=[line.trim()];
+ const note=t.length===1?line.replace(t[0],'').replace(/^[\s\-–—•*>|:]+|[\s\-–—|:]+$/g,'').slice(0,500):'';
+ t.forEach(raw=>out.push({raw,note}))}return out}
+
+/* ---- Send view ---- */
+const isOn=r=>r.st!=='rep'&&(ov[r.key]??r.st==='new');
+function analyze(){const person=pByName($('#who').value),idx=new Map(),seen=new Set(),rows=[];
+ db.links.forEach(l=>{const a=idx.get(l.key);a?a.push(l):idx.set(l.key,[l])});
+ for(const it of extract($('#urls').value)){const n=norm(it.raw);if(!n)continue;const all=idx.get(n.key)||[],
+  mine=person&&all.find(l=>l.pid===person.id),others=[...new Set(all.filter(l=>!person||l.pid!==person.id).map(l=>pName(l.pid)))];
+  const st=mine?'dup':seen.has(n.key)?'rep':'new';seen.add(n.key);rows.push({...n,note:it.note,st,mine,others})}
+ return{person,rows}}
+function renderPreview(){const{rows}=analyze(),name=$('#who').value.trim(),box=$('#preview'),c={new:0,dup:0,rep:0};
+ rows.forEach(r=>c[r.st]++);box.hidden=!rows.length;const cnt=rows.filter(isOn).length;
+ box.innerHTML=rows.length?`<div class="sum"><b>${c.new} new</b>${c.dup?` · <span style="color:var(--bad)">${c.dup} already sent${name?' to '+esc(name):''}</span>`:''}${c.rep?` · ${c.rep} repeated in your paste`:''}</div><ul>`+rows.map(r=>`<li class="row ${r.st}"><input type="checkbox" data-k="${esc(r.key)}" aria-label="Include" ${isOn(r)?'checked':''} ${r.st==='rep'?'disabled':''}><div class="rb"><div class="u">${esc(r.url)}</div>${r.note?`<div class="n">${esc(r.note)}</div>`:''}<div class="m">${r.st==='new'?'<span class="tag ok">New</span>':r.st==='dup'?`<span class="tag bad">Already sent ${esc(fmt(r.mine.date))}</span><span>tick to resend anyway</span>`:'<span class="tag">Repeated above, skipped</span>'}${r.others.length?`<span class="tag inf">Also sent to ${esc(r.others.slice(0,3).join(', '))}${r.others.length>3?' +'+(r.others.length-3):''}</span>`:''}</div></div></li>`).join('')+'</ul>':'';
+ const dis=!name||!cnt;$('#logCopy').disabled=$('#logOnly').disabled=dis;
+ $('#logCopy').textContent=`Log & copy ${cnt||''} new link${cnt===1?'':'s'}`.replace('  ',' ');$('#logOnly').textContent='Log only'}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+async function logIt(cp){const name=cleanName($('#who').value);if(!name)return;const pick=analyze().rows.filter(isOn);if(!pick.length)return;
+ let p=pByName(name);if(!p){p={id:uid(),name};db.people.push(p)}
+ const date=$('#date').value||today(),why=$('#why').value.trim(),ts=Date.now();
+ pick.forEach(r=>db.links.push({id:uid(),url:r.url,key:r.key,pid:p.id,date,why:r.note||why,ts}));save();
+ const ok=cp&&await copy(pick.map(r=>r.url).join('\n'));
+ $('#urls').value='';$('#why').value='';ov={};renderAll();
+ toast(`Logged ${pick.length} link${pick.length>1?'s':''} for ${p.name}`+(cp?ok?' · copied to clipboard':' · copy blocked, select and copy manually':''))}
+
+/* ---- Lists ---- */
+function pstats(){const m=new Map(db.people.map(p=>[p.id,{p,n:0,last:'',ts:0}]));
+ db.links.forEach(l=>{const s=m.get(l.pid);if(!s)return;s.n++;if(l.date>s.last||(l.date===s.last&&l.ts>s.ts)){s.last=l.date;s.ts=l.ts}});
+ return[...m.values()].sort((a,b)=>b.last.localeCompare(a.last)||b.ts-a.ts)}
+function renderPeopleBits(){const ps=pstats();
+ $('#ppl').innerHTML=ps.map(s=>`<option value="${esc(s.p.name)}">`).join('');
+ $('#chips').innerHTML=ps.slice(0,8).map(s=>`<button data-a="chip" data-n="${esc(s.p.name)}">${esc(s.p.name)}</button>`).join('');
+ const sel=$('#hp'),v=sel.value||'all';sel.innerHTML='<option value="all">Everyone</option>'+db.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');sel.value=pById(v)?v:'all';
+ $('#pl').innerHTML=ps.length?ps.map(s=>`<li class="row"><div class="rb"><b>${esc(s.p.name)}</b><div class="m">${s.n} link${s.n===1?'':'s'} · last sent ${esc(fmt(s.last))}</div></div><div class="ra"><button class="sm" data-a="pview" data-id="${s.p.id}">View</button><button class="sm" data-a="pren" data-id="${s.p.id}">Rename</button><button class="sm danger" data-a="pdel" data-id="${s.p.id}">Delete</button></div></li>`).join(''):'<div class="empty">No one yet. People are added when you log your first link.</div>'}
+function renderHistory(){const q=$('#hq').value.trim().toLowerCase(),pf=$('#hp').value,so=$('#hs').value,nk=/[./]/.test(q)?norm(q)?.key:null;
+ const L=db.links.filter(l=>(pf==='all'||l.pid===pf)&&(!q||l.url.toLowerCase().includes(q)||(nk&&l.key===nk)||l.why.toLowerCase().includes(q)||pName(l.pid).toLowerCase().includes(q)));
+ L.sort((a,b)=>so==='who'?pName(a.pid).localeCompare(pName(b.pid))||b.date.localeCompare(a.date):(so==='old'?-1:1)*(b.date.localeCompare(a.date)||b.ts-a.ts));
+ $('#hc').textContent=`${L.length} of ${db.links.length} links`;
+ $('#hl').innerHTML=L.length?L.slice(0,lim).map(l=>`<li class="row"><div class="rb"><a class="u" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.url)}</a><div class="m"><span class="tag">${esc(pName(l.pid))}</span><span>${esc(fmt(l.date))}</span></div>${l.why?`<div class="n">${esc(l.why)}</div>`:''}</div><div class="ra"><button class="sm" data-a="cp" data-id="${l.id}">Copy</button><button class="sm" data-a="ed" data-id="${l.id}">Note</button><button class="sm danger" data-a="del" data-id="${l.id}">Delete</button></div></li>`).join(''):`<div class="empty">${db.links.length?'Nothing matches.':'Nothing logged yet. Head to Send.'}</div>`;
+ $('#hm').hidden=L.length<=lim}
+function renderData(){const d=db.lastBackup?Math.floor((Date.now()-db.lastBackup)/864e5):null;
+ $('#s1').textContent=db.links.length;$('#s2').textContent=db.people.length;$('#s3').textContent=d===null?'Never':d===0?'Today':d+'d ago';
+ const n=$('#nag'),show=!nagOff&&db.links.length>=5&&(d===null||d>=7);n.hidden=!show;
+ if(show)n.innerHTML=`<span>${d===null?'You haven’t backed up yet.':'Last backup was '+d+' days ago.'} Your data lives only in this browser.</span><button class="sm" data-a="bk">Download backup</button><button class="sm" data-a="nagx" aria-label="Dismiss">✕</button>`}
+function renderAll(){renderPeopleBits();renderPreview();renderHistory();renderData()}
+
+/* ---- Helpers: toast, undo, files ---- */
+function toast(m,u){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(u?'<button data-a="undo">Undo</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;if(u)undo=null},u?9000:3800)}
+function destroy(fn,msg){undo=JSON.stringify(db);const r=fn();save();renderAll();toast(typeof r==='string'?r:msg,true)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function backup(){db.lastBackup=Date.now();save();download(new Blob([JSON.stringify({app:'share-tracker',version:1,exportedAt:new Date().toISOString(),people:db.people,links:db.links},null,2)],{type:'application/json'}),`share-tracker-backup-${today()}.json`);renderData();toast('Backup downloaded.')}
+function csv(){const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['URL','Person','Date sent','Why'],...db.links.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>[l.url,pName(l.pid),l.date,l.why])];
+ download(new Blob(['\uFEFF'+rows.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`share-tracker-${today()}.csv`);toast('CSV exported.')}
+function doImport(d){let links=[];
+ if(Array.isArray(d.people)&&Array.isArray(d.links)){const nm=new Map(d.people.map(p=>[p.id,p.name]));links=d.links.map(l=>({...l,person:nm.get(l.pid)||l.person}))}
+ else if(Array.isArray(d.shares)){const nm=new Map((d.contacts||[]).map(c=>[c.id,c.name]));links=d.shares.map(s=>({url:extract(String(s.content||''))[0]?.raw,person:nm.get(s.contactId),date:s.dateShared,why:s.context||s.title}))}
+ else throw new Error('shape');
+ if(impMode==='replace'&&!confirm('Replace everything currently saved with this file? (You can undo right after.)'))return;
+ destroy(()=>{if(impMode==='replace')db={...db,people:[],links:[]};const have=new Set(db.links.map(l=>l.pid+'|'+l.key));let add=0,dup=0,bad=0;
+  for(const l of links){const n=norm(l.url||''),name=cleanName(String(l.person||''));if(!n||!name){bad++;continue}
+   let p=pByName(name);if(!p){p={id:uid(),name};db.people.push(p)}
+   const k=p.id+'|'+n.key;if(have.has(k)){dup++;continue}have.add(k);
+   db.links.push({id:uid(),url:n.url,key:n.key,pid:p.id,date:/^\d{4}-\d\d-\d\d$/.test(l.date)?l.date:today(),why:String(l.why||'').slice(0,500),ts:Number(l.ts)||0});add++}
+  return`Imported ${add} link${add===1?'':'s'}`+(dup?` · ${dup} duplicates skipped`:'')+(bad?` · ${bad} unreadable`:'')})}
+
+/* ---- Events ---- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,l=db.links.find(x=>x.id===id),p=pById(id);
+ if(a==='undo'&&undo){db=JSON.parse(undo);undo=null;save();renderAll();toast('Restored.')}
+ else if(a==='chip'){$('#who').value=b.dataset.n;renderPreview();$('#urls').focus()}
+ else if(a==='cp'&&l)toast(await copy(l.url)?'Link copied.':'Copy blocked by the browser.')
+ else if(a==='ed'&&l){const v=prompt('Why did you send this?',l.why);if(v!==null){l.why=v.trim().slice(0,500);save();renderHistory()}}
+ else if(a==='del'&&l)destroy(()=>{db.links=db.links.filter(x=>x.id!==id)},'Link deleted.')
+ else if(a==='more'){lim+=100;renderHistory()}
+ else if(a==='pview'){$('#hp').value=id;$('#hq').value='';lim=100;location.hash='#history';renderHistory()}
+ else if(a==='pren'&&p){const v=prompt('Rename (type an existing name to merge them):',p.name);if(v===null)return;const n=cleanName(v);if(!n)return;const o=pByName(n);
+  if(o&&o.id!==p.id){if(!confirm(`Merge “${p.name}” into “${o.name}”? Repeated links will be combined.`))return;
+   destroy(()=>{db.links.forEach(x=>{if(x.pid===p.id)x.pid=o.id});db.people=db.people.filter(x=>x.id!==p.id);const s=new Set();db.links=db.links.filter(x=>{const k=x.pid+'|'+x.key;return s.has(k)?false:(s.add(k),true)})},'People merged.')}
+  else{p.name=n;save();renderAll()}}
+ else if(a==='pdel'&&p){const c=db.links.filter(x=>x.pid===id).length;if(confirm(`Delete ${p.name} and their ${c} logged link${c===1?'':'s'}?`))destroy(()=>{db.links=db.links.filter(x=>x.pid!==id);db.people=db.people.filter(x=>x.id!==id)},`${p.name} deleted.`)}
+ else if(a==='bk')backup();else if(a==='csv')csv();
+ else if(a==='nagx'){nagOff=true;renderData()}
+ else if(a==='wipe'&&confirm('Delete every logged link and person?')&&confirm('Really delete everything? Undo is available for a few seconds.'))destroy(()=>{db={...db,people:[],links:[]}},'Everything deleted.')});
+$('#preview').addEventListener('change',e=>{const k=e.target.dataset.k;if(k===undefined)return;ov[k]=e.target.checked;renderPreview()});
+['who','urls'].forEach(i=>$('#'+i).addEventListener('input',renderPreview));
+$('#urls').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(!$('#logCopy').disabled)logIt(true)}});
+$('#logCopy').onclick=()=>logIt(true);$('#logOnly').onclick=()=>logIt(false);
+$('#clr').onclick=()=>{$('#urls').value='';$('#why').value='';$('#who').value='';$('#date').value=today();ov={};renderPreview()};
+['hq','hp','hs'].forEach(i=>$('#'+i).addEventListener('input',()=>{lim=100;renderHistory()}));
+$('#impM').onclick=()=>{impMode='merge';$('#file').click()};$('#impR').onclick=()=>{impMode='replace';$('#file').click()};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());doImport(d)}catch(err){toast('That file isn’t a Share Tracker backup.')}};
+$('#theme').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),nx=cur==='dark'?'light':'dark';r.dataset.theme=nx;try{localStorage.setItem('shareTracker.theme',nx)}catch(e){}};
+function route(){const v=location.hash.slice(1),s=['send','history','people','data'].includes(v)?v:'send';document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==s);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+s));if(s==='history')renderHistory()}
+window.addEventListener('hashchange',route);
+window.addEventListener('storage',e=>{if(e.key===KEY){load();renderAll()}});
+load();$('#date').value=today();route();renderAll();
+</script>
+</body>
+</html>
